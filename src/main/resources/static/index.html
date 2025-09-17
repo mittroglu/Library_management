@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-theme">
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <h1>📚 Library Management System</h1>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+            <nav>
+                <button class="nav-btn active" onclick="showSection('dashboard')">Dashboard</button>
+                <button class="nav-btn" onclick="showSection('authors')">Authors</button>
+                <button class="nav-btn" onclick="showSection('books')">Books</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="section active">
+                <div class="section-header">
+                    <h2>📊 Dashboard & Statistics</h2>
+                    <button class="btn btn-primary" onclick="refreshStatistics()">Refresh</button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-value" id="total-books">0</div>
+                        <div class="stat-label">Total Books</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✍️</div>
+                        <div class="stat-value" id="total-authors">0</div>
+                        <div class="stat-label">Total Authors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value" id="available-books">0</div>
+                        <div class="stat-label">Available</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-value" id="avg-rating">0.0</div>
+                        <div class="stat-label">Avg Rating</div>
+                    </div>
+                </div>
+                
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Top Rated Books</h3>
+                        <div id="top-rated-books"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Books by Genre</h3>
+                        <div id="books-by-genre"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Authors Section -->
+            <section id="authors-section" class="section">
+                <div class="section-header">
+                    <h2>✍️ Authors Management</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="exportAuthorsToCSV()">Export CSV</button>
+                        <button class="btn btn-primary" onclick="showAuthorForm()">Add New Author</button>
+                    </div>
+                </div>
+                
+                <div class="filters-bar">
+                    <div class="search-bar">
+                        <input type="text" id="author-search" placeholder="Search authors by name...">
+                        <button onclick="searchAuthors()">Search</button>
+                        <button onclick="loadAuthors()">Clear</button>
+                    </div>
+                </div>
+
+                <div id="author-form" class="form-container" style="display: none;">
+                    <h3 id="author-form-title">Add New Author</h3>
+                    <form onsubmit="saveAuthor(event)">
+                        <input type="hidden" id="author-id">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="author-name">Name *</label>
+                                <input type="text" id="author-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="author-email">Email</label>
+                                <input type="email" id="author-email">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="author-biography">Biography</label>
+                            <textarea id="author-biography" rows="4"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success">Save</button>
+                            <button type="button" class="btn btn-secondary" onclick="hideAuthorForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <table id="authors-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Biography</th>
+                                <th>Books</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="authors-tbody">
+                        </tbody>
+                    </table>
+                    <div class="pagination" id="authors-pagination"></div>
+                </div>
+            </section>
+
+            <!-- Books Section -->
+            <section id="books-section" class="section">
+                <div class="section-header">
+                    <h2>📚 Books Management</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="exportBooksToCSV()">Export CSV</button>
+                        <button class="btn btn-primary" onclick="showBookForm()">Add New Book</button>
+                    </div>
+                </div>
+                
+                <div class="filters-bar">
+                    <div class="search-bar">
+                        <input type="text" id="book-search" placeholder="Search books by title...">
+                        <select id="genre-filter" onchange="filterBooks()">
+                            <option value="">All Genres</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-Fiction">Non-Fiction</option>
+                            <option value="Science">Science</option>
+                            <option value="Technology">Technology</option>
+                            <option value="History">History</option>
+                            <option value="Biography">Biography</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Mystery">Mystery</option>
+                            <option value="Romance">Romance</option>
+                        </select>
+                        <select id="availability-filter" onchange="filterBooks()">
+                            <option value="">All Books</option>
+                            <option value="true">Available</option>
+                            <option value="false">Borrowed</option>
+                        </select>
+                        <button onclick="searchBooks()">Search</button>
+                        <button onclick="loadBooks()">Clear</button>
+                    </div>
+                </div>
+
+                <div id="book-form" class="form-container" style="display: none;">
+                    <h3 id="book-form-title">Add New Book</h3>
+                    <form onsubmit="saveBook(event)">
+                        <input type="hidden" id="book-id">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="book-title">Title *</label>
+                                <input type="text" id="book-title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="book-isbn">ISBN *</label>
+                                <input type="text" id="book-isbn" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="book-year">Publication Year</label>
+                                <input type="number" id="book-year" min="1000" max="2024">
+                            </div>
+                            <div class="form-group">
+                                <label for="book-genre">Genre</label>
+                                <select id="book-genre">
+                                    <option value="">Select Genre</option>
+                                    <option value="Fiction">Fiction</option>
+                                    <option value="Non-Fiction">Non-Fiction</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="History">History</option>
+                                    <option value="Biography">Biography</option>
+                                    <option value="Fantasy">Fantasy</option>
+                                    <option value="Mystery">Mystery</option>
+                                    <option value="Romance">Romance</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="book-author">Author *</label>
+                                <select id="book-author" required>
+                                    <option value="">Select an author</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="book-language">Language</label>
+                                <select id="book-language">
+                                    <option value="English">English</option>
+                                    <option value="Spanish">Spanish</option>
+                                    <option value="French">French</option>
+                                    <option value="German">German</option>
+                                    <option value="Serbian">Serbian</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="book-pages">Page Count</label>
+                                <input type="number" id="book-pages" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="book-rating">Rating (1-5)</label>
+                                <input type="number" id="book-rating" min="1" max="5" step="0.1">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-description">Description</label>
+                            <textarea id="book-description" rows="4"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="book-available" checked>
+                                <span>Available for borrowing</span>
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success">Save</button>
+                            <button type="button" class="btn btn-secondary" onclick="hideBookForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <table id="books-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>ISBN</th>
+                                <th>Author</th>
+                                <th>Genre</th>
+                                <th>Year</th>
+                                <th>Rating</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="books-tbody">
+                        </tbody>
+                    </table>
+                    <div class="pagination" id="books-pagination"></div>
+                </div>
+            </section>
+        </main>
+
+        <div id="notification" class="notification"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
